@@ -2,7 +2,7 @@ const std = @import("std");
 const mem = std.mem;
 const print = std.debug.print;
 const ArrayList = std.ArrayList;
-const AutoHashMap = std.AutoHashMap;
+const AutoHashMapUnmanaged = std.AutoHashMapUnmanaged;
 const sort = std.sort;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
@@ -40,8 +40,8 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?i64 {
     _ = io;
     var l1: ArrayList(i64) = .empty;
     defer l1.deinit(allocator);
-    var l2: AutoHashMap(i64, i64) = .init(allocator);
-    defer l2.deinit();
+    var l2: AutoHashMapUnmanaged(i64, i64) = .empty;
+    defer l2.deinit(allocator);
 
     var it = std.mem.tokenizeAny(
         u8,
@@ -52,6 +52,7 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?i64 {
     while (it.peek()) |_| {
         try l1.append(allocator, try std.fmt.parseInt(i64, it.next().?, 10));
         const entry = try l2.getOrPutValue(
+            allocator,
             try std.fmt.parseInt(i64, it.next().?, 10),
             0,
         );

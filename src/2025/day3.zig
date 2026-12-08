@@ -6,9 +6,9 @@ const AutoHashMapUnmanaged = std.AutoHashMapUnmanaged;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
-const util = @import("util");
+const libaoc = @import("libaoc");
 
-const BatIterator = util.Iterator([]const u8, .{ .scalar = '\n' }, struct {
+const BatIterator = libaoc.Iterator([]const u8, .{ .scalar = '\n' }, struct {
     fn p(line: []const u8) ![]const u8 {
         return line;
     }

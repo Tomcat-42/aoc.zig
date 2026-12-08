@@ -1,6 +1,5 @@
 const std = @import("std");
 const mem = std.mem;
-const meta = std.meta;
 const ascii = std.ascii;
 const fmt = std.fmt;
 const print = std.debug.print;
@@ -99,10 +98,10 @@ const Token = union(enum) {
     };
 
     pub const LOOKUP_TABLE = table: {
-        const fields = meta.fields(@This());
-        var tuple: [fields.len]struct { []const u8, @This() } = undefined;
-        for (fields, 0..) |field, i|
-            tuple[i] = .{ field.name, @unionInit(@This(), field.name, undefined) };
+        const names = @typeInfo(@This()).@"union".field_names;
+        var tuple: [names.len]struct { []const u8, @This() } = undefined;
+        for (names, 0..) |name, i|
+            tuple[i] = .{ name, @unionInit(@This(), name, undefined) };
 
         break :table StaticStringMap(@This()).initComptime(tuple);
     };

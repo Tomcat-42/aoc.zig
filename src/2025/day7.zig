@@ -2,8 +2,8 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
-const util = @import("util");
-const CharGrid = util.CharGrid;
+const libaoc = @import("libaoc");
+const CharGrid = libaoc.CharGrid;
 
 pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = .{io};

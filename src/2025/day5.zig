@@ -4,10 +4,10 @@ const fmt = std.fmt;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
-const util = @import("util");
-const IntervalMap = util.IntervalMap;
+const libaoc = @import("libaoc");
+const IntervalMap = libaoc.IntervalMap;
 
-const IntervalIterator = util.Iterator(IntervalMap.Interval, .{ .scalar = '\n' }, struct {
+const IntervalIterator = libaoc.Iterator(IntervalMap.Interval, .{ .scalar = '\n' }, struct {
     fn p(line: []const u8) !IntervalMap.Interval {
         const idx = mem.findScalar(u8, line, '-') orelse
             return error.InvalidIntervalFormat;
@@ -18,7 +18,7 @@ const IntervalIterator = util.Iterator(IntervalMap.Interval, .{ .scalar = '\n' }
     }
 }.p);
 
-const QueriesIterator = util.Iterator(i64, .{ .scalar = '\n' }, struct {
+const QueriesIterator = libaoc.Iterator(i64, .{ .scalar = '\n' }, struct {
     fn p(line: []const u8) !i64 {
         return fmt.parseInt(i64, line, 10);
     }
@@ -78,4 +78,3 @@ test "problem" {
     try std.testing.expectEqual(3, try part1(io, allocator, input));
     try std.testing.expectEqual(14, try part2(io, allocator, input));
 }
-

@@ -2,10 +2,10 @@ const std = @import("std");
 const mem = std.mem;
 const print = std.debug.print;
 const ArrayList = std.ArrayList;
-const AutoHashMap = std.AutoHashMap;
+const AutoHashMapUnmanaged = std.AutoHashMapUnmanaged;
 
-const util = @import("util");
-const NumberGrid = util.NumberGrid;
+const libaoc = @import("libaoc");
+const NumberGrid = libaoc.NumberGrid;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
@@ -17,8 +17,8 @@ const Position = struct {
 fn trail_score(grid: *const NumberGrid, initial: Position, allocator: Allocator) !usize {
     var s: ArrayList(Position) = .empty;
     defer s.deinit(allocator);
-    var reachable: AutoHashMap(Position, void) = .init(allocator);
-    defer reachable.deinit();
+    var reachable: AutoHashMapUnmanaged(Position, void) = .empty;
+    defer reachable.deinit(allocator);
 
     try s.append(allocator, initial);
     while (s.pop()) |current_position| {
@@ -27,7 +27,7 @@ fn trail_score(grid: *const NumberGrid, initial: Position, allocator: Allocator)
             @intCast(current_position.j),
         );
         if (current_value == 9) {
-            try reachable.put(current_position, {});
+            try reachable.put(allocator, current_position, {});
             continue;
         }
 
@@ -89,8 +89,8 @@ fn trail_rating(grid: *const NumberGrid, initial: Position, allocator: Allocator
 
 pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = io;
-    const grid = NumberGrid.init(allocator, input, '\n');
-    defer grid.deinit();
+    var grid = try NumberGrid.init(allocator, input);
+    defer grid.deinit(allocator);
 
     var sum: usize = 0;
     for (0..grid.rows) |i|
@@ -107,8 +107,8 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
 
 pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = io;
-    const grid = NumberGrid.init(allocator, input, '\n');
-    defer grid.deinit();
+    var grid = try NumberGrid.init(allocator, input);
+    defer grid.deinit(allocator);
 
     var sum: usize = 0;
     for (0..grid.rows) |i|

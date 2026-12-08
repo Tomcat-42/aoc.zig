@@ -6,8 +6,6 @@ const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
 const MatrixView = struct {
-    allocator: Allocator,
-
     data: [][]const u8,
     rows: usize,
     cols: usize,
@@ -19,15 +17,14 @@ const MatrixView = struct {
         const rows = lines.items.len;
         const cols = if (lines.items.len > 0) lines.items[0].len else 0;
         return MatrixView{
-            .allocator = allocator,
             .data = try lines.toOwnedSlice(allocator),
             .rows = rows,
             .cols = cols,
         };
     }
 
-    pub fn deinit(this: *MatrixView) void {
-        defer this.allocator.free(this.data);
+    pub fn deinit(this: *MatrixView, allocator: Allocator) void {
+        allocator.free(this.data);
     }
 };
 
@@ -38,7 +35,7 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?u64 {
         allocator,
         input,
     );
-    defer matrix.deinit();
+    defer matrix.deinit(allocator);
 
     // First one, line scan
     for (0..matrix.rows) |i| {
@@ -120,7 +117,7 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?u64 {
         allocator,
         input,
     );
-    defer matrix.deinit();
+    defer matrix.deinit(allocator);
 
     // Scan all of the 3x3 windows
     for (0..matrix.rows - 2) |i| {
@@ -138,7 +135,7 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?u64 {
             if (((c1 == 'M' and c3 == 'A' and c5 == 'S') or
                 (c1 == 'S' and c3 == 'A' and c5 == 'M')) and
                 ((c2 == 'M' and c3 == 'A' and c4 == 'S') or
-                (c2 == 'S' and c3 == 'A' and c4 == 'M')))
+                    (c2 == 'S' and c3 == 'A' and c4 == 'M')))
                 count += 1;
         }
     }

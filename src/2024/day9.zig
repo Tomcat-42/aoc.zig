@@ -8,7 +8,6 @@ const Allocator = mem.Allocator;
 const Io = std.Io;
 
 const Filesystem = struct {
-    allocator: Allocator,
     blocks: []Block,
 
     fn init(allocator: Allocator, input: []const u8) !@This() {
@@ -33,13 +32,12 @@ const Filesystem = struct {
         }
 
         return .{
-            .allocator = allocator,
             .blocks = try entries.toOwnedSlice(allocator),
         };
     }
 
-    fn deinit(this: *@This()) void {
-        defer this.allocator.free(this.blocks);
+    fn deinit(this: *@This(), allocator: Allocator) void {
+        allocator.free(this.blocks);
     }
 
     fn checksum(this: *@This()) usize {
@@ -159,7 +157,7 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
         allocator,
         input[0 .. input.len - 1], // stray newline
     );
-    defer fs.deinit();
+    defer fs.deinit(allocator);
 
     fs.compact();
 
@@ -172,7 +170,7 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?usize {
         allocator,
         input[0 .. input.len - 1], // stray newline
     );
-    defer fs.deinit();
+    defer fs.deinit(allocator);
 
     fs.defrag();
 

@@ -5,8 +5,8 @@ const Allocator = std.mem.Allocator;
 const ArrayList = std.ArrayList;
 const Io = std.Io;
 
-const util = @import("util");
-const Iterator = util.Iterator;
+const libaoc = @import("libaoc");
+const Iterator = libaoc.Iterator;
 
 const Point = @Vector(2, isize);
 

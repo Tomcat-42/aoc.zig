@@ -1,12 +1,12 @@
 const std = @import("std");
 const mem = std.mem;
-const utils = @import("util");
+const libaoc = @import("libaoc");
 const ascii = std.ascii;
 const print = std.debug.print;
 
-const Grid = utils.Grid;
+const Grid = libaoc.Grid;
 const ArrayList = std.ArrayList;
-const AutoHashMap = std.AutoHashMap;
+const AutoHashMapUnmanaged = std.AutoHashMapUnmanaged;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
@@ -34,8 +34,8 @@ fn find_nodes(grid: *const Grid, allocator: Allocator) ![]const Node {
 }
 
 fn count_anti_nodes(grid: *const Grid, nodes: []const Node, allocator: Allocator) !usize {
-    var anti_nodes: AutoHashMap(Node, void) = .init(allocator);
-    defer anti_nodes.deinit();
+    var anti_nodes: AutoHashMapUnmanaged(Node, void) = .empty;
+    defer anti_nodes.deinit(allocator);
 
     for (0..nodes.len) |i| for (i + 1..nodes.len) |j| {
         if (nodes[i].frequency != nodes[j].frequency) continue;
@@ -45,6 +45,7 @@ fn count_anti_nodes(grid: *const Grid, nodes: []const Node, allocator: Allocator
 
         if (grid.within_bounds(nodes[i].position.x - i_diff * -1, nodes[i].position.y - j_diff * -1))
             try anti_nodes.put(
+                allocator,
                 Node{
                     .frequency = '#',
                     .position = Node.Position{
@@ -57,6 +58,7 @@ fn count_anti_nodes(grid: *const Grid, nodes: []const Node, allocator: Allocator
 
         if (grid.within_bounds(nodes[j].position.x + i_diff * -1, nodes[j].position.y + j_diff * -1))
             try anti_nodes.put(
+                allocator,
                 Node{
                     .frequency = '#',
                     .position = Node.Position{
@@ -72,8 +74,8 @@ fn count_anti_nodes(grid: *const Grid, nodes: []const Node, allocator: Allocator
 }
 
 fn count_resonant_anti_nodes(grid: *const Grid, nodes: []const Node, allocator: Allocator) !usize {
-    var anti_nodes: AutoHashMap(Node, void) = .init(allocator);
-    defer anti_nodes.deinit();
+    var anti_nodes: AutoHashMapUnmanaged(Node, void) = .empty;
+    defer anti_nodes.deinit(allocator);
 
     for (0..nodes.len) |i| for (i + 1..nodes.len) |j| {
         if (nodes[i].frequency != nodes[j].frequency) continue;
@@ -87,6 +89,7 @@ fn count_resonant_anti_nodes(grid: *const Grid, nodes: []const Node, allocator: 
             nodes[i].position.y - j_diff * -1 * step,
         )) : (step += 1)
             try anti_nodes.put(
+                allocator,
                 Node{
                     .frequency = '#',
                     .position = Node.Position{
@@ -103,6 +106,7 @@ fn count_resonant_anti_nodes(grid: *const Grid, nodes: []const Node, allocator: 
             nodes[j].position.y + j_diff * -1 * step,
         )) : (step += 1)
             try anti_nodes.put(
+                allocator,
                 Node{
                     .frequency = '#',
                     .position = Node.Position{
@@ -120,7 +124,7 @@ fn count_resonant_anti_nodes(grid: *const Grid, nodes: []const Node, allocator: 
 pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = io;
     var grid = try Grid.init(allocator, input);
-    defer grid.deinit();
+    defer grid.deinit(allocator);
 
     const nodes = try find_nodes(&grid, allocator);
     defer allocator.free(nodes);
@@ -133,7 +137,7 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
 pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = io;
     var grid = try Grid.init(allocator, input);
-    defer grid.deinit();
+    defer grid.deinit(allocator);
 
     const nodes = try find_nodes(&grid, allocator);
     defer allocator.free(nodes);

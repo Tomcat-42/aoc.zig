@@ -2,7 +2,7 @@ const std = @import("std");
 const mem = std.mem;
 const fmt = std.fmt;
 const print = std.debug.print;
-const StringHashMap = std.StringHashMap;
+const StringHashMapUnmanaged = std.StringHashMapUnmanaged;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
@@ -46,18 +46,18 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?u64 {
     var first: ?u64 = null;
     var last: ?u64 = null;
 
-    var digit_map: StringHashMap(u64) = .init(allocator);
-    defer digit_map.deinit();
+    var digit_map: StringHashMapUnmanaged(u64) = .empty;
+    defer digit_map.deinit(allocator);
 
-    try digit_map.put("one", 1);
-    try digit_map.put("two", 2);
-    try digit_map.put("three", 3);
-    try digit_map.put("four", 4);
-    try digit_map.put("five", 5);
-    try digit_map.put("six", 6);
-    try digit_map.put("seven", 7);
-    try digit_map.put("eight", 8);
-    try digit_map.put("nine", 9);
+    try digit_map.put(allocator, "one", 1);
+    try digit_map.put(allocator, "two", 2);
+    try digit_map.put(allocator, "three", 3);
+    try digit_map.put(allocator, "four", 4);
+    try digit_map.put(allocator, "five", 5);
+    try digit_map.put(allocator, "six", 6);
+    try digit_map.put(allocator, "seven", 7);
+    try digit_map.put(allocator, "eight", 8);
+    try digit_map.put(allocator, "nine", 9);
 
     var start: usize = 0;
     var end: usize = 0;

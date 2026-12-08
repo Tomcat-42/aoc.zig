@@ -7,8 +7,8 @@ const Allocator = std.mem.Allocator;
 const ArrayList = std.ArrayList;
 const Io = std.Io;
 
-const util = @import("util");
-const UnionFind = util.UnionFind;
+const libaoc = @import("libaoc");
+const UnionFind = libaoc.UnionFind;
 
 const Point = @Vector(3, usize);
 
@@ -18,7 +18,7 @@ pub inline fn distance(a: Point, b: Point) usize {
     return @reduce(.Add, squared);
 }
 
-const PointIterator = util.Iterator(Point, .{ .scalar = '\n' }, struct {
+const PointIterator = libaoc.Iterator(Point, .{ .scalar = '\n' }, struct {
     fn p(line: []const u8) !Point {
         var it = mem.tokenizeScalar(u8, line, ',');
         return .{

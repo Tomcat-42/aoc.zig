@@ -4,8 +4,8 @@ const Io = std.Io;
 const Group = Io.Group;
 const Atomic = std.atomic.Value;
 
-const util = @import("util");
-const CharGrid = util.CharGrid;
+const libaoc = @import("libaoc");
+const CharGrid = libaoc.CharGrid;
 
 pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = .{allocator};
@@ -31,7 +31,7 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
             numOfPapers(&grid, .{ x1, x2 }, .{ y1, y2 }, &total);
     };
 
-    group.wait(io);
+    try group.await(io);
 
     return total.load(.seq_cst);
 }

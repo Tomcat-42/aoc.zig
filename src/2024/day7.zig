@@ -22,13 +22,13 @@ pub fn ExponentialOperationTree(comptime NodeType: type) type {
 
         pub fn add(this: *@This(), val: NodeType.T, ally: Allocator) !void {
             if (this.children == null) {
-                this.children = [_]*@This(){undefined} ** NCHILDREN;
+                this.children = @as([NCHILDREN]*@This(), @splat(undefined));
 
-                inline for (@typeInfo(NodeType.Operation).@"enum".fields, 0..) |field, i| {
+                for (std.enums.values(NodeType.Operation), 0..) |operation, i| {
                     this.children.?[i] = try ally.create(@This());
                     this.children.?[i].* = @This().init(.{
                         .value = val,
-                        .operation = @enumFromInt(field.value),
+                        .operation = operation,
                     });
                 }
                 return;
@@ -54,7 +54,7 @@ pub fn ExponentialOperationTree(comptime NodeType: type) type {
             return false;
         }
 
-        const NCHILDREN = @typeInfo(NodeType.Operation).@"enum".fields.len;
+        const NCHILDREN = @typeInfo(NodeType.Operation).@"enum".field_names.len;
     };
 }
 

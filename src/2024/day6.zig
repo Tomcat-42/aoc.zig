@@ -1,11 +1,11 @@
 const std = @import("std");
 const mem = std.mem;
-const util = @import("util");
+const libaoc = @import("libaoc");
 const math = std.math;
 const print = std.debug.print;
-const AutoHashMap = std.AutoHashMap;
+const AutoHashMapUnmanaged = std.AutoHashMapUnmanaged;
 const EnumSet = std.EnumSet;
-const Grid = util.Grid;
+const Grid = libaoc.Grid;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
@@ -82,14 +82,14 @@ fn walkUntilNextObstacle(map: *Grid, direction: Direction, position: Position) ?
     };
 }
 
-fn cyclic(map: *Grid, initialState: State) bool {
-    var cache: std.AutoHashMap(Position, EnumSet(Direction)) = .init(map.allocator);
-    defer cache.deinit();
+fn cyclic(allocator: Allocator, map: *Grid, initialState: State) bool {
+    var cache: AutoHashMapUnmanaged(Position, EnumSet(Direction)) = .empty;
+    defer cache.deinit(allocator);
 
     var state: ?State = initialState;
 
     return ret: while (state) |s| {
-        const directions = cache.getOrPutValue(s.position, EnumSet(Direction){}) catch {
+        const directions = cache.getOrPutValue(allocator, s.position, EnumSet(Direction){}) catch {
             @panic("Failed to get or put value");
         };
         if (directions.value_ptr.contains(s.direction)) break :ret true;
@@ -102,7 +102,7 @@ fn cyclic(map: *Grid, initialState: State) bool {
 pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = io;
     var map = try Grid.init(allocator, input);
-    defer map.deinit();
+    defer map.deinit(allocator);
 
     // find the guard
     var state: ?State = .{
@@ -138,7 +138,7 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
 pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = io;
     var map = try Grid.init(allocator, input);
-    defer map.deinit();
+    defer map.deinit(allocator);
 
     // find the guard
     const initialState: State = .{
@@ -164,7 +164,7 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?usize {
 
             if (map.data[i][j] != '#') {
                 map.data[i][j] = '#';
-                const cycle = cyclic(&map, initialState);
+                const cycle = cyclic(allocator, &map, initialState);
                 count += @intFromBool(cycle);
                 map.data[i][j] = '.';
             }

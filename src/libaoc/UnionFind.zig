@@ -59,7 +59,7 @@ pub fn roots(this: *Self, allocator: Allocator) ![]const usize {
     var r: ArrayList(usize) = .empty;
     errdefer r.deinit(allocator);
 
-    var seen: std.AutoArrayHashMapUnmanaged(usize, void) = .empty;
+    var seen: std.array_hash_map.Auto(usize, void) = .empty;
     defer seen.deinit(allocator);
 
     for (0..this.data.len) |i| {

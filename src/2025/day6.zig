@@ -5,9 +5,9 @@ const ArrayList = std.ArrayList;
 const Io = std.Io;
 const mem = std.mem;
 
-const util = @import("util");
-const Matrix = util.Matrix;
-const Grid = util.Grid;
+const libaoc = @import("libaoc");
+const Matrix = libaoc.Matrix;
+const Grid = libaoc.Grid;
 
 const Op = enum(u8) { @"+" = '+', @"*" = '*' };
 
@@ -58,7 +58,7 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?usize {
         mem.trim(u8, input[line + 1 ..], "\n\t\r "),
         ' ',
     );
-    while (it.next()) |op| try ops.pushBack(allocator, @enumFromInt(op[0]));
+    while (it.next()) |op| try ops.pushBack(allocator, @fromBackingInt(op[0]));
 
     var grid: Grid = try .init(allocator, input[0..line]);
     defer grid.deinit(allocator);

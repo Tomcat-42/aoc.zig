@@ -1,8 +1,8 @@
 const std = @import("std");
 const mem = std.mem;
-const AutoHashMap = std.AutoHashMap;
+const AutoHashMapUnmanaged = std.AutoHashMapUnmanaged;
 const ArrayList = std.ArrayList;
-const AutoArrayHashMap = std.AutoArrayHashMap;
+const AutoArrayHashMap = std.array_hash_map.Auto;
 const PriorityQueue = std.PriorityQueue;
 const print = std.debug.print;
 const fmt = std.fmt;
@@ -12,42 +12,26 @@ const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
 const DirectedGraph = struct {
-    allocator: Allocator,
-    edges: AutoHashMap(u64, AutoHashMap(u64, void)),
+    edges: AutoHashMapUnmanaged(u64, AutoHashMapUnmanaged(u64, void)),
 
-    pub fn init(allocator: Allocator) !@This() {
-        return .{
-            .allocator = allocator,
-            .edges = AutoHashMap(
-                u64,
-                AutoHashMap(
-                    u64,
-                    void,
-                ),
-            ).init(allocator),
-        };
-    }
+    pub const empty: DirectedGraph = .{ .edges = .empty };
 
-    pub fn deinit(this: *@This()) void {
-        defer this.edges.deinit();
+    pub fn deinit(this: *@This(), allocator: Allocator) void {
+        defer this.edges.deinit(allocator);
 
         var it = this.edges.valueIterator();
-        while (it.next()) |entry| entry.deinit();
+        while (it.next()) |entry| entry.deinit(allocator);
     }
 
-    pub fn add(this: *@This(), from: u64, to: u64) !void {
+    pub fn add(this: *@This(), allocator: Allocator, from: u64, to: u64) !void {
         // add from -> to
-        var entry = try this.edges.getOrPut(from);
-        if (!entry.found_existing) entry.value_ptr.* = AutoHashMap(u64, void).init(
-            this.allocator,
-        );
-        try entry.value_ptr.put(to, {});
+        var entry = try this.edges.getOrPut(allocator, from);
+        if (!entry.found_existing) entry.value_ptr.* = .empty;
+        try entry.value_ptr.put(allocator, to, {});
 
         // if to -> {...} does not exist, create it
-        entry = try this.edges.getOrPut(to);
-        if (!entry.found_existing) entry.value_ptr.* = AutoHashMap(u64, void).init(
-            this.allocator,
-        );
+        entry = try this.edges.getOrPut(allocator, to);
+        if (!entry.found_existing) entry.value_ptr.* = .empty;
     }
 
     pub fn remove(this: *@This(), from: u64, to: u64) void {
@@ -68,10 +52,11 @@ const DirectedGraph = struct {
     // but this works for now.
     pub fn getFilteredGraph(
         this: *const @This(),
+        allocator: Allocator,
         nums: *const AutoArrayHashMap(u64, void),
     ) !@This() {
         // Remove all vertices and are in the given set
-        var newGraph = try DirectedGraph.init(this.allocator);
+        var newGraph: DirectedGraph = .empty;
         var it = this.edges.iterator();
         while (it.next()) |entry| {
             const from = entry.key_ptr.*;
@@ -80,7 +65,7 @@ const DirectedGraph = struct {
             if (nums.contains(from)) {
                 var tosIt = tos.keyIterator();
                 while (tosIt.next()) |to|
-                    if (nums.contains(to.*)) try newGraph.add(from, to.*);
+                    if (nums.contains(to.*)) try newGraph.add(allocator, from, to.*);
             }
         }
 
@@ -88,29 +73,29 @@ const DirectedGraph = struct {
     }
 
     // Breadth-first search
-    pub fn path(this: *const @This(), from: u64, to: u64) !bool {
-        var visited: AutoHashMap(u64, void) = .init(this.allocator);
-        defer visited.deinit();
+    pub fn path(this: *const @This(), allocator: Allocator, from: u64, to: u64) !bool {
+        var visited: AutoHashMapUnmanaged(u64, void) = .empty;
+        defer visited.deinit(allocator);
 
         var q: PriorityQueue(
             u64,
             void,
             @This().priority,
-        ) = .init(this.allocator, {});
-        defer q.deinit();
+        ) = .empty;
+        defer q.deinit(allocator);
 
-        try q.add(from);
-        try visited.put(from, {});
+        try q.push(allocator, from);
+        try visited.put(allocator, from, {});
 
-        return search: while (q.removeOrNull()) |current| {
+        return search: while (q.pop()) |current| {
             if (this.edges.getPtr(current)) |entry| {
                 var it = entry.keyIterator();
                 while (it.next()) |v|
                     if (!visited.contains(v.*)) {
-                        try visited.put(v.*, {});
+                        try visited.put(allocator, v.*, {});
 
                         if (v.* == to) break :search true;
-                        try q.add(v.*);
+                        try q.push(allocator, v.*);
                     };
             }
         } else false;
@@ -130,14 +115,16 @@ const DirectedGraph = struct {
 // which will come to 2 cases of a < b:
 // - I can find a path in the graph from a to b, so a < b => true
 // - I can't find a path in the graph from a to b, so a < b => false
-fn pageLessThan(rules: *const DirectedGraph, lhs: u64, rhs: u64) bool {
-    return rules.path(lhs, rhs) catch @panic("pageLessThan");
+const Rules = struct { graph: *const DirectedGraph, allocator: Allocator };
+
+fn pageLessThan(rules: Rules, lhs: u64, rhs: u64) bool {
+    return rules.graph.path(rules.allocator, lhs, rhs) catch @panic("pageLessThan");
 }
 
 pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?u64 {
     _ = io;
-    var ordering = try DirectedGraph.init(allocator);
-    defer ordering.deinit();
+    var ordering: DirectedGraph = .empty;
+    defer ordering.deinit(allocator);
 
     var inputIt = mem.tokenizeSequence(u8, input, "\n\n");
     const pageOrderingRules = inputIt.next().?;
@@ -149,7 +136,7 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?u64 {
         var fromTo = mem.tokenizeScalar(u8, line, '|');
         const from = try fmt.parseInt(u64, fromTo.next().?, 10);
         const to = try fmt.parseInt(u64, fromTo.next().?, 10);
-        try ordering.add(from, to);
+        try ordering.add(allocator, from, to);
     }
 
     // Parse pages.
@@ -157,19 +144,20 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?u64 {
     var pagesIt = mem.tokenizeScalar(u8, pagesList, '\n');
     while (pagesIt.next()) |line| {
         var pages = mem.tokenizeScalar(u8, line, ',');
-        var pagesArray: AutoArrayHashMap(u64, void) = .init(allocator);
-        defer pagesArray.deinit();
+        var pagesArray: AutoArrayHashMap(u64, void) = .empty;
+        defer pagesArray.deinit(allocator);
 
         while (pages.next()) |page|
-            try pagesArray.put(try fmt.parseInt(u64, page, 10), {});
+            try pagesArray.put(allocator, try fmt.parseInt(u64, page, 10), {});
 
-        var orderingFiltered = try ordering.getFilteredGraph(&pagesArray);
-        defer orderingFiltered.deinit();
+        var orderingFiltered = try ordering.getFilteredGraph(allocator, &pagesArray);
+        defer orderingFiltered.deinit(allocator);
+        const rules: Rules = .{ .graph = &orderingFiltered, .allocator = allocator };
 
         if (sort.isSorted(
             u64,
             pagesArray.keys(),
-            &orderingFiltered,
+            rules,
             pageLessThan,
         ))
             sum += pagesArray.keys()[pagesArray.keys().len / 2];
@@ -180,8 +168,8 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?u64 {
 
 pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?u64 {
     _ = io;
-    var ordering = try DirectedGraph.init(allocator);
-    defer ordering.deinit();
+    var ordering: DirectedGraph = .empty;
+    defer ordering.deinit(allocator);
 
     var inputIt = mem.tokenizeSequence(u8, input, "\n\n");
     const pageOrderingRules = inputIt.next().?;
@@ -193,7 +181,7 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?u64 {
         var fromTo = mem.tokenizeScalar(u8, line, '|');
         const from = try fmt.parseInt(u64, fromTo.next().?, 10);
         const to = try fmt.parseInt(u64, fromTo.next().?, 10);
-        try ordering.add(from, to);
+        try ordering.add(allocator, from, to);
     }
 
     // Parse pages.
@@ -201,25 +189,26 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?u64 {
     var pagesIt = mem.tokenizeScalar(u8, pagesList, '\n');
     while (pagesIt.next()) |line| {
         var pages = mem.tokenizeScalar(u8, line, ',');
-        var pagesArray: AutoArrayHashMap(u64, void) = .init(allocator);
-        defer pagesArray.deinit();
+        var pagesArray: AutoArrayHashMap(u64, void) = .empty;
+        defer pagesArray.deinit(allocator);
 
         while (pages.next()) |page|
-            try pagesArray.put(try fmt.parseInt(u64, page, 10), {});
+            try pagesArray.put(allocator, try fmt.parseInt(u64, page, 10), {});
 
-        var orderingFiltered = try ordering.getFilteredGraph(&pagesArray);
-        defer orderingFiltered.deinit();
+        var orderingFiltered = try ordering.getFilteredGraph(allocator, &pagesArray);
+        defer orderingFiltered.deinit(allocator);
+        const rules: Rules = .{ .graph = &orderingFiltered, .allocator = allocator };
 
         if (!sort.isSorted(
             u64,
             pagesArray.keys(),
-            &orderingFiltered,
+            rules,
             pageLessThan,
         )) {
             mem.sort(
                 u64,
                 pagesArray.keys(),
-                &orderingFiltered,
+                rules,
                 pageLessThan,
             );
             sum += pagesArray.keys()[pagesArray.keys().len / 2];
@@ -233,20 +222,20 @@ test "DirectedGraph" {
     const expectEqual = std.testing.expectEqual;
     const allocator = std.testing.allocator;
 
-    var graph = try DirectedGraph.init(allocator);
-    defer graph.deinit();
+    var graph: DirectedGraph = .empty;
+    defer graph.deinit(allocator);
 
     //     ┌───────────────┐
     //     ↓               ↑
     //     1 → 2 → 3 → 4 → 5
     //     ↑       ↓
     //     └───────┘
-    try graph.add(1, 2);
-    try graph.add(2, 3);
-    try graph.add(3, 4);
-    try graph.add(3, 1);
-    try graph.add(4, 5);
-    try graph.add(5, 1);
+    try graph.add(allocator, 1, 2);
+    try graph.add(allocator, 2, 3);
+    try graph.add(allocator, 3, 4);
+    try graph.add(allocator, 3, 1);
+    try graph.add(allocator, 4, 5);
+    try graph.add(allocator, 5, 1);
 
     try expectEqual(true, graph.hasEdge(1, 2));
     try expectEqual(true, graph.hasEdge(2, 3));
@@ -255,7 +244,7 @@ test "DirectedGraph" {
     try expectEqual(true, graph.hasEdge(4, 5));
     try expectEqual(true, graph.hasEdge(5, 1));
 
-    try expectEqual(true, graph.path(1, 5));
+    try expectEqual(true, graph.path(allocator, 1, 5));
 
     graph.remove(1, 2);
     try expectEqual(false, graph.hasEdge(1, 2));

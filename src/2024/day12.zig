@@ -2,13 +2,13 @@ const std = @import("std");
 const mem = std.mem;
 const meta = std.meta;
 const print = std.debug.print;
-const AutoArrayHashMap = std.AutoArrayHashMap;
+const AutoArrayHashMap = std.array_hash_map.Auto;
 const ArrayList = std.ArrayList;
 const Allocator = std.mem.Allocator;
 
-const util = @import("util");
-const CharGrid = util.CharGrid;
-const BoolGrid = util.BoolGrid;
+const libaoc = @import("libaoc");
+const CharGrid = libaoc.CharGrid;
+const BoolGrid = libaoc.BoolGrid;
 const Io = std.Io;
 
 const Position = struct { i: isize, j: isize };
@@ -17,7 +17,7 @@ fn flood(allocator: Allocator, initial: Position, grid: *const CharGrid, visited
     var stack: ArrayList(Position) = .empty;
     defer stack.deinit(allocator);
 
-    var region: AutoArrayHashMap(Position, void) = .init(allocator);
+    var region: AutoArrayHashMap(Position, void) = .empty;
 
     try stack.append(allocator, initial);
     while (stack.pop()) |current_position| {
@@ -27,7 +27,7 @@ fn flood(allocator: Allocator, initial: Position, grid: *const CharGrid, visited
         );
         if (current_value == grid.at_unchecked(@intCast(initial.i), @intCast(initial.j))) {
             visited.set_unchecked(@intCast(current_position.i), @intCast(current_position.j), true);
-            try region.put(current_position, {});
+            try region.put(allocator, current_position, {});
         }
 
         // - d -
@@ -104,11 +104,11 @@ fn areaAndSides(region: *const AutoArrayHashMap(Position, void)) !struct { area:
 
 pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = io;
-    const map = CharGrid.init(allocator, input);
-    defer map.deinit();
+    var map = try CharGrid.init(allocator, input);
+    defer map.deinit(allocator);
 
-    const visited = BoolGrid.init(allocator, map.rows, map.cols);
-    defer visited.deinit();
+    var visited = try BoolGrid.init(allocator, map.rows, map.cols);
+    defer visited.deinit(allocator);
 
     var sum: usize = 0;
     for (0..map.rows) |i| for (0..map.cols) |j| {
@@ -119,7 +119,7 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
                 &map,
                 &visited,
             );
-            defer region.deinit();
+            defer region.deinit(allocator);
 
             const data = try areaAndPerimeter(&region);
             sum += data.area * data.perimeter;
@@ -131,11 +131,11 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?usize {
 
 pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?usize {
     _ = io;
-    const map = CharGrid.init(allocator, input);
-    defer map.deinit();
+    var map = try CharGrid.init(allocator, input);
+    defer map.deinit(allocator);
 
-    const visited = BoolGrid.init(allocator, map.rows, map.cols);
-    defer visited.deinit();
+    var visited = try BoolGrid.init(allocator, map.rows, map.cols);
+    defer visited.deinit(allocator);
 
     var sum: usize = 0;
     for (0..map.rows) |i| for (0..map.cols) |j| {
@@ -146,7 +146,7 @@ pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?usize {
                 &map,
                 &visited,
             );
-            defer region.deinit();
+            defer region.deinit(allocator);
             const data = try areaAndSides(&region);
             sum += data.area * data.sides;
         }

@@ -2,11 +2,11 @@ const std = @import("std");
 const Io = std.Io;
 const Allocator = std.mem.Allocator;
 const ArrayList = std.ArrayList;
-const AutoArrayHashMapUnmanaged = std.AutoArrayHashMapUnmanaged;
+const AutoArrayHashMap = std.array_hash_map.Auto;
 
 pub fn Graph(T: type) type {
     return struct {
-        connections: AutoArrayHashMapUnmanaged(T, ArrayList(T)) = .empty,
+        connections: AutoArrayHashMap(T, ArrayList(T)) = .empty,
 
         pub fn init(_: Allocator) @This() {
             return .{};
