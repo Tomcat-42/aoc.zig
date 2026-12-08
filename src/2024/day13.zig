@@ -178,5 +178,5 @@ test "problem" {
     ;
 
     try std.testing.expectEqual(480, try part1(io, allocator, input));
-    try std.testing.expectEqual(null, try part2(io, allocator, input));
+    try std.testing.expectEqual(875318608908, try part2(io, allocator, input));
 }

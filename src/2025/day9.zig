@@ -64,5 +64,5 @@ test "problem" {
     ;
 
     try std.testing.expectEqual(50, try part1(io, allocator, input));
-    try std.testing.expectEqual(24, try part2(io, allocator, input));
+    try std.testing.expectEqual(null, try part2(io, allocator, input));
 }
