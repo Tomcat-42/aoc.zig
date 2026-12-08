@@ -246,7 +246,7 @@ const Instruction = union(enum) {
     };
 };
 
-pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?u128 {
+pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?u64 {
     _ = .{ io, allocator };
     var it = Token.Iterator.init(input);
     var instructions = Instruction.Iterator.init(&it);
@@ -260,7 +260,7 @@ pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?u128 {
     return sum;
 }
 
-pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?u128 {
+pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?u64 {
     _ = .{ io, allocator };
     var it = Token.Iterator.init(input);
     var instructions = Instruction.Iterator.init(&it);
