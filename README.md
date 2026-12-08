@@ -1,80 +1,62 @@
 # aoc.zig-template
 
-This is a zig template for Advent of Code. It has a very opinionated structure
-and automatic input fetching/source code template generation for a current year/day.
-All of this is powered by the **zig build system**.
+An opinionated [Advent of Code](https://adventofcode.com/) template for Zig. The
+**zig build system** scaffolds each puzzle's solution, fetches its input and runs
+both parts concurrently.
+
+Requires zig `0.18.0-dev.1452+1261d08ff` or newer.
 
 ## Usage
 
-Clone this template repo:
+Create your repo from this template:
 
-```bash
+```sh
 gh repo create aoc.zig --template Tomcat-42/aoc.zig-template --public --clone
 ```
 
-Then Login to your [Advent of Code](https://adventofcode.com/) account to get your session
-token. You can do that by opening the browser devtools, selecting the networks tab, reloading
-the page, selecting any request and looking for the `Cookie: session=<TOKEN>` header:
+Log in to your [Advent of Code](https://adventofcode.com/) account to get your session
+token: open the browser devtools, select the network tab, reload the page, select any
+request and look for the `Cookie: session=<TOKEN>` header:
 
 ![image](https://github.com/user-attachments/assets/8ee0e200-1e00-451d-8309-3a18d94ed3af)
 
-Then, make it available as an env var:
+Then make it available as an env var:
 
-```bash
+```sh
 export AOC_SESSION_TOKEN="<TOKEN>"
 ```
 
-You can pass the command line flags `-Dyear=<year>` and `-Dday=<day>`
-to specify the year and day you want to generate the template for
-(if you don't pass them, it will default to the current year and day of the month).
+Pick the puzzle with `-Dyear` and `-Dday`, which default to today's (puzzles unlock at
+midnight EST):
 
 ```sh
 zig build run -Dyear=2024 -Dday=1
 ```
 
-You can pass `test` instead of run to run the unit tests instead:
-```sh
-zig build test -Dyear=2024 -Dday=1
-```
+Other steps:
+
+- `test`: run the solution and libaoc tests
+- `setup`: scaffold the solution and fetch its input
+- `check`: check that everything compiles
+- `lint`: run `zigimports` and `zlint` (from your `PATH`) and `zig fmt --check`
+- `clean`: remove build artifacts
+
+See `zig build --help` for all steps and options.
 
 ## Details
 
-When you run the build command for a year and day for the first time,
-it generates the source code template (`./src/<year>/day<day>.zig`) and input
-(`./input/<year>/day<day>.txt`) for that year/day.
+The first build of a puzzle creates its solution, `src/<year>/day<day>.zig`, from
+[`tools/template.zig`](tools/template.zig) and downloads its input to
+`input/<year>/day<day>.txt`. Existing files are left untouched.
 
-The `./src/<year>/day<day>.zig` file will have the following format:
+You "solve" the puzzle by returning the answers from `part1` and `part2`:
 
 ```zig
-const std = @import("std");
-const Allocator = std.mem.Allocator;
-const Io = std.Io;
-
-pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?i64 {
-    _ = .{ io, allocator, input };
-    return null;
-}
-
-pub fn part2(io: Io, allocator: Allocator, input: []const u8) !?i64 {
-    _ = .{ io, allocator, input };
-    return null;
-}
-
-test "problem" {
-    const io = std.testing.io;
-    const allocator = std.testing.allocator;
-    const input =
-        \\
-    ;
-
-    try std.testing.expectEqual(null, try part1(io, allocator, input));
-    try std.testing.expectEqual(null, try part2(io, allocator, input));
-}
+pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?i64
 ```
 
-You "solve" the problem by returning the solution from `part1` and `part2` function.
-The `input` parameter is the input data for the problem (see `build.zig` and `src/aoc.zig`
-for details on how this is achieved). Note that you can return anything as the solution,
-for instance, if the solution is a string, you can return a `[]const u8` from any part.
+Return `null` while unsolved. Answers can be of any type, e.g. `[]const u8` for strings.
+Both parts run concurrently, and their answers are printed in order.
 
-Add tests for small examples and edge cases in tests blocks at the end of the file.
+Add tests for the examples at the end of the solution file, and put helpers shared
+between solutions in [`src/libaoc.zig`](src/libaoc.zig), imported as `@import("libaoc")`.
