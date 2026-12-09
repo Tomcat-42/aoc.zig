@@ -2,8 +2,10 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
+const libaoc = @import("libaoc");
+
 pub fn part1(io: Io, allocator: Allocator, input: []const u8) !?i64 {
-    _ = .{ io, allocator, input };
+    _ = .{ io, allocator, input, libaoc };
     return null;
 }
 
