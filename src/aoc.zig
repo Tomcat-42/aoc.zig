@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const problem = @import("problem");
+
 const util = @import("util");
 const input = @embedFile("input");
 
