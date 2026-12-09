@@ -1,6 +1,5 @@
 const std = @import("std");
 const mem = std.mem;
-const print = std.debug.print;
 const ArrayList = std.ArrayList;
 const AutoHashMapUnmanaged = std.AutoHashMapUnmanaged;
 const sort = std.sort;

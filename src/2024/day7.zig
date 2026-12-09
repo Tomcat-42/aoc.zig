@@ -1,12 +1,7 @@
 const std = @import("std");
 const mem = std.mem;
 const fmt = std.fmt;
-const ArrayList = std.ArrayList;
-const DoublyLinkedList = std.DoublyLinkedList;
 const Allocator = mem.Allocator;
-const StaticStringMap = std.StaticStringMap;
-const print = std.debug.print;
-const math = std.math;
 const Io = std.Io;
 
 pub fn ExponentialOperationTree(comptime NodeType: type) type {

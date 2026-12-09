@@ -2,7 +2,6 @@ const std = @import("std");
 const fmt = std.fmt;
 const mem = std.mem;
 const Allocator = std.mem.Allocator;
-const ArrayList = std.ArrayList;
 const Io = std.Io;
 
 const libaoc = @import("libaoc");

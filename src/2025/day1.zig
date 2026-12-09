@@ -1,5 +1,4 @@
 const std = @import("std");
-const math = std.math;
 const fmt = std.fmt;
 const mem = std.mem;
 const Allocator = std.mem.Allocator;

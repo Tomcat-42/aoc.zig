@@ -1,7 +1,6 @@
 /// Cache Friendly 2D Grid of bools
 const std = @import("std");
 const Io = std.Io;
-const mem = std.mem;
 const Allocator = std.mem.Allocator;
 
 data: []bool,

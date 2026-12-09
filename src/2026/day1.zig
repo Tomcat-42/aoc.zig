@@ -1,6 +1,5 @@
 const std = @import("std");
 const assert = std.debug.assert;
-const math = std.math;
 const fmt = std.fmt;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;

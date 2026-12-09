@@ -1,6 +1,5 @@
 const std = @import("std");
 const mem = std.mem;
-const print = std.debug.print;
 const assert = std.debug.assert;
 const fmt = std.fmt;
 const math = std.math;

@@ -1,7 +1,6 @@
 const std = @import("std");
 const mem = std.mem;
 const fmt = std.fmt;
-const print = std.debug.print;
 const ArrayList = std.ArrayList;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;

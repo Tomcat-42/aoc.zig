@@ -1,7 +1,4 @@
 const std = @import("std");
-const mem = std.mem;
-const meta = std.meta;
-const print = std.debug.print;
 const AutoArrayHashMap = std.array_hash_map.Auto;
 const ArrayList = std.ArrayList;
 const Allocator = std.mem.Allocator;

@@ -1,8 +1,6 @@
 const std = @import("std");
-const mem = std.mem;
 const libaoc = @import("libaoc");
 const ascii = std.ascii;
-const print = std.debug.print;
 
 const Grid = libaoc.Grid;
 const ArrayList = std.ArrayList;

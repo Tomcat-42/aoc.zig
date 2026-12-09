@@ -2,7 +2,6 @@ const std = @import("std");
 const mem = std.mem;
 const ascii = std.ascii;
 const fmt = std.fmt;
-const print = std.debug.print;
 const StaticStringMap = std.StaticStringMap;
 const ArrayList = std.ArrayList;
 const Allocator = mem.Allocator;
